@@ -1,6 +1,6 @@
 # The GlossMark software factory (proposal)
 
-Status: approved by the owner, 2026-12-14, with these decisions (section 11): AUTO and SOFT pull requests may merge on green; the corpus uses public repositories from a list the owner approves; the four open surface PRs are held until intake ranks them. Build step 1 (the spike) is partly done: section 10 records what it found and what is still open. The first plugin pieces are in [`plugins/aidlc/glossmark/`](../plugins/aidlc/glossmark/). Everything else is not built yet.
+Status: approved by the owner, 2026-12-14, with these decisions (section 11): AUTO and SOFT pull requests may merge on green; the corpus uses public repositories from a list the owner approves; the four open surface PRs are held until intake ranks them. Build step 1 (the spike) is partly done: section 10 records what it found and what is still open. Step 4 has its first cut: the corpus, the mechanical run and a baseline in [SCORECARD.md](SCORECARD.md). The first plugin pieces are in [`plugins/aidlc/glossmark/`](../plugins/aidlc/glossmark/). Everything else is not built yet.
 
 Built on [AI-DLC](https://github.com/awslabs/aidlc-workflows) (AWS's AI-Driven Development Life Cycle), release 2.12.0, read at commit `2916549`. Claims about AI-DLC below come from its documentation unless section 10 says the spike confirmed them.
 
@@ -86,7 +86,7 @@ Built so far: the scope, the house rules, the stage text for all six rows above,
 
 ## 5. Part B: the adoption evidence loop
 
-**The corpus.** A registry file (`corpus/adoption.tsv`, one row per case, pinned by commit) of repositories GlossMark has never been tuned on, chosen to fill a matrix: language (Go, Python, TypeScript, Java/Kotlin, mixed with SQL and IaC), layout (single service, monorepo, several repositories), and starting state (no ontology, an existing glossary or OpenAPI, AI-DLC already installed). The existing showcase and lab workspaces join it as the tuned half; results are always reported for the two halves separately, because a number measured on examples written for the tool says little.
+**The corpus.** A registry file (`adoption/corpus.tsv`, one row per case, pinned by commit) of repositories GlossMark has never been tuned on, chosen to fill a matrix: language (Go, Python, TypeScript, Java/Kotlin, mixed with SQL and IaC), layout (single service, monorepo, several repositories), and starting state (no ontology, an existing glossary or OpenAPI, AI-DLC already installed). The existing showcase and lab workspaces join it as the tuned half; results are always reported for the two halves separately, because a number measured on examples written for the tool says little.
 
 **Mechanical run** (every PR, minutes): for each case, run the documented path (`gloss init --dry-run`, `gloss onboard`, `gloss check`, `gloss drift`, `gloss strip`) with the PR's binary and record exit codes, time, finding counts and whether any step needed a flag the Quickstart does not mention.
 
@@ -146,7 +146,7 @@ Each step is one PR and leaves the repository working.
 1. **Spike.** Install AI-DLC 2.12 for Claude Code in this repository, run `aidlc doctor`, compose a stub plugin, run one `gm-friction` on a small open bug end to end. Output: section 10 answered, this document corrected.
 2. **Sensors and rules.** The five `gloss` sensors, the project rules and knowledge. The factory now gates itself the way CI does.
 3. **Scopes and the plugin.** The four scopes; the stage contributions of section 4; `gloss hook install --agent aidlc`; a showcase example that adopts GlossMark through the plugin.
-4. **Corpus and mechanical run.** `corpus/adoption.tsv`, the runner, `docs/SCORECARD.md`, the CI job. First real baseline.
+4. **Corpus and mechanical run.** `adoption/corpus.tsv`, the runner, `docs/SCORECARD.md`, the CI job. First real baseline. *Built 2026-12-14 for the eight approved public repositories: [`adoption/run.sh`](../adoption/run.sh), [SCORECARD.md](SCORECARD.md), and a CI job that fails when the committed scorecard is out of date, so a change that moves the numbers shows the move in its own diff. Not built yet: the tuned half (showcase and lab workspaces), the starting-state axis of the matrix, the Quickstart-flag check, and the blocking regression rule; until that rule exists a worse scorecard is visible in the PR but does not stop it.*
 5. **Docs as outputs.** Quoted-output check, generated command reference, examples job in GlossMark CI, the re-pin run.
 6. **Blind trial.** The harness, the weekly run, findings to issues.
 7. **Intake.** Issue fields, the generated backlog, the weekly digest; rank the current backlog and the four surface PRs with it.
@@ -178,6 +178,5 @@ Taken by the owner on 2026-12-14:
 3. The corpus uses public repositories pinned by commit, cloned in CI and never committed here. The owner approves the list before it is used.
 4. The four open surface PRs (#289 to #292) are held until intake exists, then given an adoption hypothesis each and ranked with the rest of the backlog.
 
-Open:
-
-5. Whether the AI-DLC runtime is committed to this repository (section 10, item 5), which the live run needs.
+5. The AI-DLC runtime is committed on the factory's working branch only, as one commit, for the live run. Whether it reaches `main` is decided after that run.
+6. The corpus is the eight public repositories in `adoption/corpus.tsv`.

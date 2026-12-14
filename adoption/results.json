@@ -1,0 +1,621 @@
+{
+  "cases": [
+    {
+      "id": "wild-workouts",
+      "repository": "ThreeDotsLabs/wild-workouts-go-ddd-example",
+      "commit": "8ecfcdf05b1462c4757bd2dcac9086c78e9f7791",
+      "languages": "Go, TypeScript, Terraform, OpenAPI",
+      "layout": "several services in one repository",
+      "files": 226,
+      "steps": [
+        {
+          "name": "init-dry-run",
+          "exit": 0
+        },
+        {
+          "name": "onboard",
+          "exit": 0
+        },
+        {
+          "name": "check",
+          "exit": 0
+        },
+        {
+          "name": "drift",
+          "exit": 1
+        },
+        {
+          "name": "strip",
+          "exit": 0
+        }
+      ],
+      "drafted": {
+        "core_concepts": [
+          "ww:Application",
+          "ww:Available",
+          "ww:Command",
+          "ww:Cqr",
+          "ww:Date",
+          "ww:Firebase",
+          "ww:Grpc",
+          "ww:HasTrainingScheduled",
+          "ww:Hour",
+          "ww:Httpresponse",
+          "ww:Reschedule",
+          "ww:ScheduleTraining",
+          "ww:Training"
+        ],
+        "implementation_concepts": 39,
+        "manifests": 14,
+        "proposed_links": 142,
+        "files_in_scope": 192
+      },
+      "check": {
+        "errors": 0,
+        "warnings": 13
+      },
+      "drift": {
+        "gap": 9,
+        "orphan": 28,
+        "overlap": 7,
+        "proposed": 52,
+        "untested": 5,
+        "violation": 8
+      },
+      "strip_residue": [
+        ".gitignore",
+        ".github/workflows/gloss.yml"
+      ]
+    },
+    {
+      "id": "cosmicpython",
+      "repository": "cosmicpython/code",
+      "commit": "14c84797ffa77255d53cf1a02fe6aafda2b68aeb",
+      "languages": "Python",
+      "layout": "one service",
+      "files": 48,
+      "steps": [
+        {
+          "name": "init-dry-run",
+          "exit": 0
+        },
+        {
+          "name": "onboard",
+          "exit": 0
+        },
+        {
+          "name": "check",
+          "exit": 0
+        },
+        {
+          "name": "drift",
+          "exit": 1
+        },
+        {
+          "name": "strip",
+          "exit": 0
+        }
+      ],
+      "drafted": {
+        "core_concepts": [
+          "co:Command",
+          "co:ServiceLayer"
+        ],
+        "implementation_concepts": 3,
+        "manifests": 2,
+        "proposed_links": 0,
+        "files_in_scope": 48
+      },
+      "check": {
+        "errors": 0,
+        "warnings": 2
+      },
+      "drift": {
+        "gap": 1,
+        "orphan": 5,
+        "proposed": 5
+      },
+      "strip_residue": [
+        ".gitignore",
+        "Makefile",
+        ".github/workflows/gloss.yml"
+      ]
+    },
+    {
+      "id": "ddd-forum",
+      "repository": "stemmlerjs/ddd-forum",
+      "commit": "24df03e5e3f617065855266fcf7250425f6e53b5",
+      "languages": "TypeScript",
+      "layout": "monorepo, API and web client",
+      "files": 430,
+      "steps": [
+        {
+          "name": "init-dry-run",
+          "exit": 0
+        },
+        {
+          "name": "onboard",
+          "exit": 0
+        },
+        {
+          "name": "check",
+          "exit": 0
+        },
+        {
+          "name": "drift",
+          "exit": 1
+        },
+        {
+          "name": "strip",
+          "exit": 0
+        }
+      ],
+      "drafted": {
+        "core_concepts": [
+          "df:AggregateRoot",
+          "df:All",
+          "df:Auth",
+          "df:CleanArchitecture",
+          "df:Comment",
+          "df:Configure",
+          "df:Domain",
+          "df:DomainDrivenDesign",
+          "df:DomainEvent",
+          "df:Forum",
+          "df:Hashed",
+          "df:Http",
+          "df:Implementation",
+          "df:Join",
+          "df:Jwt",
+          "df:JwtToken",
+          "df:Link",
+          "df:Login",
+          "df:Member",
+          "df:Password",
+          "df:Post",
+          "df:ReactApp",
+          "df:RefreshToken",
+          "df:Runner",
+          "df:Subdomain",
+          "df:Submit",
+          "df:Title",
+          "df:Token",
+          "df:User",
+          "df:Username",
+          "df:ValueObject"
+        ],
+        "implementation_concepts": 8,
+        "manifests": 3,
+        "proposed_links": 6,
+        "files_in_scope": 386
+      },
+      "check": {
+        "errors": 0,
+        "warnings": 0
+      },
+      "drift": {
+        "gap": 2,
+        "orphan": 35,
+        "proposed": 39
+      },
+      "strip_residue": [
+        ".gitignore",
+        "package.json",
+        ".github/workflows/gloss.yml"
+      ]
+    },
+    {
+      "id": "petclinic",
+      "repository": "spring-projects/spring-petclinic",
+      "commit": "1a87d2987d2cb7bd4247859db286b068cad1c40c",
+      "languages": "Java",
+      "layout": "one service",
+      "files": 134,
+      "steps": [
+        {
+          "name": "init-dry-run",
+          "exit": 0
+        },
+        {
+          "name": "onboard",
+          "exit": 0
+        },
+        {
+          "name": "check",
+          "exit": 0
+        },
+        {
+          "name": "drift",
+          "exit": 1
+        },
+        {
+          "name": "strip",
+          "exit": 0
+        }
+      ],
+      "drafted": {
+        "core_concepts": [
+          "pe:Pet",
+          "pe:Petclinic",
+          "pe:Visit"
+        ],
+        "implementation_concepts": 6,
+        "manifests": 4,
+        "proposed_links": 15,
+        "files_in_scope": 107
+      },
+      "check": {
+        "errors": 0,
+        "warnings": 3
+      },
+      "drift": {
+        "consistent": 1,
+        "gap": 1,
+        "orphan": 4,
+        "proposed": 9
+      },
+      "strip_residue": [
+        ".gitignore",
+        ".github/workflows/gloss.yml"
+      ]
+    },
+    {
+      "id": "petclinic-microservices",
+      "repository": "spring-petclinic/spring-petclinic-microservices",
+      "commit": "13ada3ceb08d51569ce8a0fbb20f34ca64a6ef8c",
+      "languages": "Java",
+      "layout": "several services in one repository",
+      "files": 251,
+      "steps": [
+        {
+          "name": "init-dry-run",
+          "exit": 0
+        },
+        {
+          "name": "onboard",
+          "exit": 0
+        },
+        {
+          "name": "check",
+          "exit": 0
+        },
+        {
+          "name": "drift",
+          "exit": 1
+        },
+        {
+          "name": "strip",
+          "exit": 0
+        }
+      ],
+      "drafted": {
+        "core_concepts": [
+          "pm:APIGateway",
+          "pm:Admin",
+          "pm:Application",
+          "pm:BootAdmin",
+          "pm:ConfigServer",
+          "pm:Configuration",
+          "pm:Customer",
+          "pm:Discovery",
+          "pm:DiscoveryServer",
+          "pm:Fallback",
+          "pm:Genai",
+          "pm:LoadBalancing",
+          "pm:Loading",
+          "pm:Metric",
+          "pm:OpenAI",
+          "pm:Owner",
+          "pm:OwnerDetail",
+          "pm:Pet",
+          "pm:PetVisit",
+          "pm:Petclinic",
+          "pm:PullRequest",
+          "pm:Router",
+          "pm:SpringBoot",
+          "pm:SpringBootAdmin",
+          "pm:SpringCloud",
+          "pm:System",
+          "pm:Vet",
+          "pm:Visit",
+          "pm:WelcomePage"
+        ],
+        "implementation_concepts": 14,
+        "manifests": 11,
+        "proposed_links": 11,
+        "files_in_scope": 201
+      },
+      "check": {
+        "errors": 0,
+        "warnings": 13
+      },
+      "drift": {
+        "gap": 9,
+        "orphan": 38,
+        "proposed": 43
+      },
+      "strip_residue": [
+        ".gitignore",
+        ".github/workflows/gloss.yml"
+      ]
+    },
+    {
+      "id": "microservices-demo",
+      "repository": "GoogleCloudPlatform/microservices-demo",
+      "commit": "d2e4dbdd50def1eb3afd8a73e0900628fd95fa53",
+      "languages": "Go, Python, Java, C#, JavaScript, protobuf, Kubernetes, Terraform",
+      "layout": "several services in one repository",
+      "files": 364,
+      "steps": [
+        {
+          "name": "init-dry-run",
+          "exit": 0
+        },
+        {
+          "name": "onboard",
+          "exit": 0
+        },
+        {
+          "name": "check",
+          "exit": 0
+        },
+        {
+          "name": "drift",
+          "exit": 1
+        },
+        {
+          "name": "strip",
+          "exit": 0
+        }
+      ],
+      "drafted": {
+        "core_concepts": [
+          "md:Address",
+          "md:CardInfo",
+          "md:Cart",
+          "md:Charge",
+          "md:Checkout",
+          "md:Checkoutservice",
+          "md:Cloud",
+          "md:ContextKey",
+          "md:Cost",
+          "md:CreateCluster",
+          "md:CreditCard",
+          "md:CreditCardInfo",
+          "md:Currency",
+          "md:Deployment",
+          "md:Frontend",
+          "md:GoogleCloudOperation",
+          "md:Health",
+          "md:HealthCheck",
+          "md:KubernetesManifest",
+          "md:KustomizeComponent",
+          "md:Money",
+          "md:OnlineBoutique",
+          "md:Order",
+          "md:OrderConfirmation",
+          "md:PreparesOrder",
+          "md:Product",
+          "md:Productcatalogservice",
+          "md:ProductsCatalog",
+          "md:Quote",
+          "md:Recommendation",
+          "md:RedisCartCreated",
+          "md:ResponseRecorder",
+          "md:SearchProduct",
+          "md:Shipping",
+          "md:ShippingAddress",
+          "md:ShippingCost",
+          "md:Tracker",
+          "md:User",
+          "md:UserCart",
+          "md:WorkloadIdentity"
+        ],
+        "implementation_concepts": 44,
+        "manifests": 20,
+        "proposed_links": 203,
+        "files_in_scope": 299
+      },
+      "check": {
+        "errors": 0,
+        "warnings": 27
+      },
+      "drift": {
+        "consistent": 2,
+        "gap": 13,
+        "orphan": 42,
+        "overlap": 15,
+        "proposed": 84,
+        "untested": 2,
+        "violation": 20
+      },
+      "strip_residue": [
+        ".gitignore",
+        ".github/workflows/gloss.yml"
+      ]
+    },
+    {
+      "id": "modular-monolith",
+      "repository": "kgrzybek/modular-monolith-with-ddd",
+      "commit": "91c8ef24b4cb6ef558c95d8267fa07d68c7059f8",
+      "languages": "C#, SQL",
+      "layout": "modular monolith",
+      "files": 1321,
+      "steps": [
+        {
+          "name": "init-dry-run",
+          "exit": 0
+        },
+        {
+          "name": "onboard",
+          "exit": 0
+        },
+        {
+          "name": "check",
+          "exit": 0
+        },
+        {
+          "name": "drift",
+          "exit": 1
+        },
+        {
+          "name": "strip",
+          "exit": 0
+        }
+      ],
+      "drafted": {
+        "core_concepts": [
+          "mm:Administration",
+          "mm:Aggregate",
+          "mm:AggregateRoot",
+          "mm:Application",
+          "mm:Authenticate",
+          "mm:Authentication",
+          "mm:Authorization",
+          "mm:BuyingSubscription",
+          "mm:Command",
+          "mm:Configuration",
+          "mm:Contract",
+          "mm:CreatesMeeting",
+          "mm:DataAccess",
+          "mm:Definition",
+          "mm:Domain",
+          "mm:DomainDrivenDesign",
+          "mm:DomainEvent",
+          "mm:EventSourcing",
+          "mm:EventsBus",
+          "mm:ExpiringSubscription",
+          "mm:Infrastructure",
+          "mm:IntegrationEvent",
+          "mm:IntegrationTest",
+          "mm:InternalCommand",
+          "mm:Logging",
+          "mm:Meeting",
+          "mm:MeetingComment",
+          "mm:MeetingGroup",
+          "mm:MeetingGroupProposal",
+          "mm:MemoryEventsBus",
+          "mm:Payment",
+          "mm:PaymentsModule",
+          "mm:Price",
+          "mm:Registration",
+          "mm:SubscriptionPayment",
+          "mm:UnitTest",
+          "mm:User",
+          "mm:UserAccess",
+          "mm:UserRegistration",
+          "mm:Validation"
+        ],
+        "implementation_concepts": 6,
+        "manifests": 2,
+        "proposed_links": 3,
+        "files_in_scope": 1202
+      },
+      "check": {
+        "errors": 0,
+        "warnings": 3
+      },
+      "drift": {
+        "gap": 1,
+        "orphan": 43,
+        "proposed": 46,
+        "untested": 1
+      },
+      "strip_residue": [
+        ".gitignore",
+        ".github/workflows/gloss.yml"
+      ]
+    },
+    {
+      "id": "cobra",
+      "repository": "spf13/cobra",
+      "commit": "27be41434d8149d6d08273b751ec070ad9bf6479",
+      "languages": "Go",
+      "layout": "library",
+      "files": 68,
+      "steps": [
+        {
+          "name": "init-dry-run",
+          "exit": 0
+        },
+        {
+          "name": "onboard",
+          "exit": 0
+        },
+        {
+          "name": "check",
+          "exit": 0
+        },
+        {
+          "name": "drift",
+          "exit": 0
+        },
+        {
+          "name": "strip",
+          "exit": 0
+        }
+      ],
+      "drafted": {
+        "core_concepts": [
+          "co:ActiveHelp",
+          "co:Alias",
+          "co:BackwardCompatibility",
+          "co:BashCompletion",
+          "co:BashCompletionV2",
+          "co:Cobra",
+          "co:Command",
+          "co:Completion",
+          "co:CompletionFunc",
+          "co:CompletionOption",
+          "co:Deprecated",
+          "co:Description",
+          "co:DisableAutoGenTag",
+          "co:DisableDescription",
+          "co:DisableSuggestion",
+          "co:Doc",
+          "co:FishCompletion",
+          "co:Flag",
+          "co:FlagCompletion",
+          "co:FlagGroup",
+          "co:FlagName",
+          "co:Group",
+          "co:HelpCommand",
+          "co:HelpFlag",
+          "co:Hidden",
+          "co:LocalFlag",
+          "co:Long",
+          "co:PersistentFlag",
+          "co:PositionalArg",
+          "co:PowershellCompletion",
+          "co:PreRun",
+          "co:RequiredFlag",
+          "co:RestDoc",
+          "co:ShellCompDirective",
+          "co:ShellCompletion",
+          "co:Short",
+          "co:VersionFlag",
+          "co:Versioning",
+          "co:YamlDoc",
+          "co:ZshCompletion"
+        ],
+        "implementation_concepts": 0,
+        "manifests": 1,
+        "proposed_links": 0,
+        "files_in_scope": 64
+      },
+      "check": {
+        "errors": 0,
+        "warnings": 0
+      },
+      "drift": {
+        "orphan": 40,
+        "proposed": 40
+      },
+      "strip_residue": [
+        ".gitignore",
+        "Makefile",
+        ".github/workflows/gloss.yml"
+      ]
+    }
+  ]
+}

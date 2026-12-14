@@ -1,0 +1,11 @@
+# The adoption corpus: public repositories GlossMark was never tuned on, pinned by commit.
+# Their source is cloned at run time (adoption/run.sh) and never committed here.
+# id	repository	commit	languages	layout	why it is here
+wild-workouts	ThreeDotsLabs/wild-workouts-go-ddd-example	8ecfcdf05b1462c4757bd2dcac9086c78e9f7791	Go, TypeScript, Terraform, OpenAPI	several services in one repository	a domain modelled on purpose, with specs and infrastructure beside it
+cosmicpython	cosmicpython/code	14c84797ffa77255d53cf1a02fe6aafda2b68aeb	Python	one service	a small, well-known domain model (allocation of order lines to batches)
+ddd-forum	stemmlerjs/ddd-forum	24df03e5e3f617065855266fcf7250425f6e53b5	TypeScript	monorepo, API and web client	a TypeScript domain model with a front end
+petclinic	spring-projects/spring-petclinic	1a87d2987d2cb7bd4247859db286b068cad1c40c	Java	one service	the Java sample most teams have seen
+petclinic-microservices	spring-petclinic/spring-petclinic-microservices	13ada3ceb08d51569ce8a0fbb20f34ca64a6ef8c	Java	several services in one repository	the same domain cut into deployables
+microservices-demo	GoogleCloudPlatform/microservices-demo	d2e4dbdd50def1eb3afd8a73e0900628fd95fa53	Go, Python, Java, C#, JavaScript, protobuf, Kubernetes, Terraform	several services in one repository	five languages and three kinds of manifest in one tree
+modular-monolith	kgrzybek/modular-monolith-with-ddd	91c8ef24b4cb6ef558c95d8267fa07d68c7059f8	C#, SQL	modular monolith	a rich domain in a language the declaration detector may not anchor
+cobra	spf13/cobra	27be41434d8149d6d08273b751ec070ad9bf6479	Go	library	almost no business domain: what does the tool say when there is little to find?

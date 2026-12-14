@@ -57,6 +57,21 @@ jobs:
           (cd examples/value-binding && ../../gloss check --strict)
           GLOSS=$PWD/gloss examples/value-binding/demo.sh
 
+  # The adoption scorecard (docs/FACTORY.md section 5): gloss built from this
+  # checkout takes each public repository in adoption/corpus.tsv through the
+  # first-hour path, and the committed results must match. A change that moves
+  # what a new adopter sees therefore shows the move in its own diff.
+  adoption:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: true }
+      - name: Adoption scorecard is current
+        run: |
+          adoption/run.sh
+          git diff --exit-code -- adoption/results.json docs/SCORECARD.md
+
   # GlossMark on GlossMark, through the Action built from this checkout: the
   # committed graph matches the tree, gloss check is clean, drift fails on
   # every finding kind but overlap (the command line and the library it calls
