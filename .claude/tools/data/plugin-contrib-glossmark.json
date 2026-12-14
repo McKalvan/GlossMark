@@ -1,0 +1,98 @@
+{
+  "units-generation": {
+    "scopes": [
+      "glossmark-increment"
+    ],
+    "fragments": [
+      {
+        "anchor": "before-step:5",
+        "order": 100,
+        "hash": "e01d2f3c"
+      }
+    ]
+  },
+  "delivery-planning": {
+    "scopes": [
+      "glossmark-increment"
+    ]
+  },
+  "requirements-analysis": {
+    "scopes": [
+      "glossmark-increment"
+    ],
+    "fragments": [
+      {
+        "anchor": "before-step:10",
+        "order": 100,
+        "hash": "da413032"
+      }
+    ]
+  },
+  "reverse-engineering": {
+    "scopes": [
+      "glossmark-increment"
+    ],
+    "fragments": [
+      {
+        "anchor": "before-step:2",
+        "order": 100,
+        "hash": "0a60b57a"
+      }
+    ]
+  },
+  "domain-design": {
+    "produces": [
+      "glossmark-gate-report"
+    ],
+    "sensors": [
+      "glossmark-drift",
+      "glossmark-gate"
+    ],
+    "scopes": [
+      "glossmark-increment"
+    ],
+    "fragments": [
+      {
+        "anchor": "before-step:4",
+        "order": 100,
+        "hash": "0192cbe5"
+      },
+      {
+        "anchor": "before-step:7",
+        "order": 110,
+        "hash": "8debe0cc"
+      }
+    ]
+  },
+  "code-generation": {
+    "scopes": [
+      "glossmark-increment"
+    ],
+    "fragments": [
+      {
+        "anchor": "before-step:4",
+        "order": 100,
+        "hash": "5286e5ae"
+      }
+    ]
+  },
+  "build-and-test": {
+    "produces": [
+      "glossmark-gate-report"
+    ],
+    "sensors": [
+      "glossmark-drift",
+      "glossmark-gate"
+    ],
+    "scopes": [
+      "glossmark-increment"
+    ],
+    "fragments": [
+      {
+        "anchor": "after-step:9",
+        "order": 100,
+        "hash": "a364eab7"
+      }
+    ]
+  }
+}

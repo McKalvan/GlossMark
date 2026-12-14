@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "name": "glossmark",
+  "files": [
+    {
+      "path": ".claude/scopes/glossmark-increment.md",
+      "sha256": "sha256:8b20a2232684e294a08b526675ee3231166b373167a149c09ed3c5dc59539994"
+    },
+    {
+      "path": ".claude/sensors/aidlc-glossmark-drift.md",
+      "sha256": "sha256:f7873be264968499c39c9fcdf7547c6c47ac327503e57c9910067528319ae4d7"
+    },
+    {
+      "path": ".claude/sensors/aidlc-glossmark-gate.md",
+      "sha256": "sha256:ed078ca449af763032976763ae62a5a148e959189260b0e8f55522087cb8f6d1"
+    },
+    {
+      "path": ".claude/tools/aidlc-sensor-glossmark.ts",
+      "sha256": "sha256:e29393defebbdf4fb51ba6e36f9ada8451291f9ff214b0006662f5844920c37e"
+    }
+  ]
+}
