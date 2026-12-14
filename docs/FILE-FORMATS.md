@@ -17,7 +17,7 @@ repo-iri: https://arch.acme.dev/circulation/    # an undeclared boundary prefix 
 prefixes:
   acme: https://arch.acme.dev/boundaries/      # non-ontology prefixes (boundaries); optional with repo-iri
 views: ontology/views.yaml                      # default
-adoption: 3                                     # rung of the adoption ladder (QUICKSTART.md): 0 nothing fails, 1 check errors only, 2 drift and gate on critical/high concepts, 3 everything (default)
+adoption: 3                                     # rung of the adoption ladder (QUICKSTART.md): 0 nothing fails, 1 check errors only (what gloss init writes), 2 drift and gate on critical/high concepts, 3 everything (default when unset)
 exclude: ["vendor/**"]
 comment-styles: { ".pkl": ["//"], crontab: ["#"], "**/cron.d/*": ["#"] }   # extend the comment table
 test-paths: ["**/tests/**", "**/*_test.go"]     # inferrer: implements in a test path also verifies
@@ -102,7 +102,7 @@ Concept keys:
 | --- | --- |
 | `kind` | `entity`, `process`, `capability`, `event`, `measure`, `constraint`, `resource`, `system-type` (required unless `is-a` is given). A concept without one inherits the kind of its nearest `is-a` ancestor that declares one; the graph node records it with `kind-from`, and every kind-dependent rule (`provisions`/`configures`/`deploys` on a resource or system-type lifting to `realizes`, domain and range) uses it. Parents that give different kinds are an error (GM306), and so is no kind anywhere up the chain (GM300). |
 | `is-a`, `part-of`, `has-part` | Taxonomy and partonomy. Bare names are in the file's namespace. |
-| `realizes` | Implementation → core. Every impl concept carries this or `internal: true` (GM320). |
+| `realizes` | Implementation → core. Every impl concept carries this or `internal: true` (GM320: an error, a hint while the concept is `proposed: true`). |
 | `published: { as: <core> }` | The single seam into the business view and across repos. `as:` must name an existing core concept (GM330). |
 | `internal: true` | Engineering-private mechanism; realizes nothing, never crosses repos. Left out of concept coverage and the `untested` finding unless its effective criticality is `high` or `critical`. |
 | `deprecated`, `replaced-by` | Renames and successors. `replaced-by` is a CURIE or a full IRI; its namespace need not be imported when its prefix is under `prefixes:` (the successor is often in a new repository): `gloss check` reports it (GM341) only when the namespace is owned or imported, and `gloss landscape` reports a dangling successor across repositories. It is stored as a `replaced-by` edge ([ADR 0020](adr/0020-replacements-across-repos.md)). |

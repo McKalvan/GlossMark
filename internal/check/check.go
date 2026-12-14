@@ -261,7 +261,9 @@ func (c *checker) concepts() {
 			if !ImplComplete(c.g, n) {
 				sev := "error"
 				if n.Proposed {
-					sev = "warning" // a proposal may be incomplete; acceptance requires the full entry
+					// A proposal may be incomplete: gloss accept --concept asks
+					// for the full entry, so until then this is a hint (#295).
+					sev = "hint"
 				}
 				c.add(n.File, n.Line, sev, "GM320", fmt.Sprintf("%s: implementation concept must carry realizes: <core concept> (or presents:/hosts: for a page or a shell), is-a or part-of a concept that does, or internal: true", n.CURIE))
 			}

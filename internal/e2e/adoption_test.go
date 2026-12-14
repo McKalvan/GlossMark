@@ -226,3 +226,28 @@ func TestSecurityTestWords(t *testing.T) {
 		t.Errorf("unauthorized and CSRFToken tests are security tests; suggestions: %v", got)
 	}
 }
+
+// TestProposedImplConceptHints: an implementation concept that realizes
+// nothing is a GM320 hint while it is proposed and an error once it is
+// not, so a draft (gloss onboard, gloss propose) lints without warnings
+// and gloss accept --concept still asks for the full entry (issue #295).
+func TestProposedImplConceptHints(t *testing.T) {
+	root, write := workspace(t)
+	write("glossmark.yaml", "owns:\n  shop: { iri: https://x/shop/, tier: core }\n  shopi: { iri: https://x/shopi/, tier: implementation }\n")
+	write("ontology/shop.gloss.yaml", "concepts:\n  Order: { kind: entity }\n")
+	write("ontology/shopi.gloss.yaml", "concepts:\n  Drafted: { kind: system-type, proposed: true }\n  Settled: { kind: system-type }\n")
+	ws, g, res, _ := build(t, root)
+	sev := map[string]string{}
+	for _, d := range append(append(ws.Diags, res.Diags...), check.Run(ws, g)...) {
+		if d.Code == "GM320" {
+			for _, name := range []string{"shopi:Drafted", "shopi:Settled"} {
+				if strings.Contains(d.Msg, name) {
+					sev[name] = d.Severity
+				}
+			}
+		}
+	}
+	if sev["shopi:Drafted"] != "hint" || sev["shopi:Settled"] != "error" {
+		t.Errorf("GM320 severities = %v, want shopi:Drafted hint and shopi:Settled error", sev)
+	}
+}

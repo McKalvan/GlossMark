@@ -22,7 +22,7 @@
         },
         {
           "name": "drift",
-          "exit": 1
+          "exit": 0
         },
         {
           "name": "strip",
@@ -52,7 +52,7 @@
       },
       "check": {
         "errors": 0,
-        "warnings": 13
+        "warnings": 2
       },
       "drift": {
         "gap": 9,
@@ -89,7 +89,7 @@
         },
         {
           "name": "drift",
-          "exit": 1
+          "exit": 0
         },
         {
           "name": "strip",
@@ -108,7 +108,7 @@
       },
       "check": {
         "errors": 0,
-        "warnings": 2
+        "warnings": 0
       },
       "drift": {
         "gap": 1,
@@ -143,7 +143,7 @@
         },
         {
           "name": "drift",
-          "exit": 1
+          "exit": 0
         },
         {
           "name": "strip",
@@ -226,7 +226,7 @@
         },
         {
           "name": "drift",
-          "exit": 1
+          "exit": 0
         },
         {
           "name": "strip",
@@ -246,7 +246,7 @@
       },
       "check": {
         "errors": 0,
-        "warnings": 3
+        "warnings": 0
       },
       "drift": {
         "consistent": 1,
@@ -281,7 +281,7 @@
         },
         {
           "name": "drift",
-          "exit": 1
+          "exit": 0
         },
         {
           "name": "strip",
@@ -327,7 +327,7 @@
       },
       "check": {
         "errors": 0,
-        "warnings": 13
+        "warnings": 0
       },
       "drift": {
         "gap": 9,
@@ -361,7 +361,7 @@
         },
         {
           "name": "drift",
-          "exit": 1
+          "exit": 0
         },
         {
           "name": "strip",
@@ -418,7 +418,7 @@
       },
       "check": {
         "errors": 0,
-        "warnings": 27
+        "warnings": 0
       },
       "drift": {
         "consistent": 2,
@@ -456,7 +456,7 @@
         },
         {
           "name": "drift",
-          "exit": 1
+          "exit": 0
         },
         {
           "name": "strip",
@@ -513,7 +513,7 @@
       },
       "check": {
         "errors": 0,
-        "warnings": 3
+        "warnings": 0
       },
       "drift": {
         "gap": 1,

@@ -472,6 +472,7 @@ func Make(root string, opt Options) (*Plan, error) {
 	fmt.Fprintf(&cfg, `# glossmark.yaml: the namespaces this repository owns (docs/FILE-FORMATS.md).
 grammar: 1
 relations: starter           # implements, represents, verifies, documents, produces, consumes, part-of, is-a; full unlocks the rest (docs/ADVANCED.md)
+adoption: 1                  # how much is enforced: at 1 gloss check errors fail, drift and the gate only report; raise it as the map is reviewed (docs/QUICKSTART.md, gloss doctor)
 repo-iri: %s                 # boundary prefixes such as %s: expand under it; no prefixes: needed
 owns:
 `, repoIRI, p.Boundary)

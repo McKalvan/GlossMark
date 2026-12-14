@@ -11,21 +11,21 @@ Each row is a public repository GlossMark was never tuned on ([`adoption/corpus.
 | Cases | 8 |
 | Every step exits 0 except drift | 8 of 8 |
 | `gloss onboard` proposes at least one code link | 6 of 8 |
-| `gloss check` is free of warnings on the tool's own draft | 2 of 8 |
-| `gloss drift` passes on the tool's own draft | 1 of 8 |
+| `gloss check` is free of warnings on the tool's own draft | 7 of 8 |
+| `gloss drift` passes on the tool's own draft | 8 of 8 |
 | `gloss strip` leaves nothing behind | 0 of 8 |
 
 ## Per case
 
 | Case | Languages | Files | Core / impl. concepts drafted | Manifests | Links proposed | Check | Drift | Left after strip |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| [wild-workouts](https://github.com/ThreeDotsLabs/wild-workouts-go-ddd-example/tree/8ecfcdf05b1462c4757bd2dcac9086c78e9f7791) | Go, TypeScript, Terraform, OpenAPI | 226 | 13 / 39 | 14 | 142 | 0 errors, 13 warnings | exit 1: 9 gap, 28 orphan, 7 overlap, 52 proposed, 5 untested, 8 violation | `.gitignore`, `.github/workflows/gloss.yml` |
-| [cosmicpython](https://github.com/cosmicpython/code/tree/14c84797ffa77255d53cf1a02fe6aafda2b68aeb) | Python | 48 | 2 / 3 | 2 | 0 | 0 errors, 2 warnings | exit 1: 1 gap, 5 orphan, 5 proposed | `.gitignore`, `Makefile`, `.github/workflows/gloss.yml` |
-| [ddd-forum](https://github.com/stemmlerjs/ddd-forum/tree/24df03e5e3f617065855266fcf7250425f6e53b5) | TypeScript | 430 | 31 / 8 | 3 | 6 | 0 errors, 0 warnings | exit 1: 2 gap, 35 orphan, 39 proposed | `.gitignore`, `package.json`, `.github/workflows/gloss.yml` |
-| [petclinic](https://github.com/spring-projects/spring-petclinic/tree/1a87d2987d2cb7bd4247859db286b068cad1c40c) | Java | 134 | 3 / 6 | 4 | 15 | 0 errors, 3 warnings | exit 1: 1 consistent, 1 gap, 4 orphan, 9 proposed | `.gitignore`, `.github/workflows/gloss.yml` |
-| [petclinic-microservices](https://github.com/spring-petclinic/spring-petclinic-microservices/tree/13ada3ceb08d51569ce8a0fbb20f34ca64a6ef8c) | Java | 251 | 29 / 14 | 11 | 11 | 0 errors, 13 warnings | exit 1: 9 gap, 38 orphan, 43 proposed | `.gitignore`, `.github/workflows/gloss.yml` |
-| [microservices-demo](https://github.com/GoogleCloudPlatform/microservices-demo/tree/d2e4dbdd50def1eb3afd8a73e0900628fd95fa53) | Go, Python, Java, C#, JavaScript, protobuf, Kubernetes, Terraform | 364 | 40 / 44 | 20 | 203 | 0 errors, 27 warnings | exit 1: 2 consistent, 13 gap, 42 orphan, 15 overlap, 84 proposed, 2 untested, 20 violation | `.gitignore`, `.github/workflows/gloss.yml` |
-| [modular-monolith](https://github.com/kgrzybek/modular-monolith-with-ddd/tree/91c8ef24b4cb6ef558c95d8267fa07d68c7059f8) | C#, SQL | 1321 | 40 / 6 | 2 | 3 | 0 errors, 3 warnings | exit 1: 1 gap, 43 orphan, 46 proposed, 1 untested | `.gitignore`, `.github/workflows/gloss.yml` |
+| [wild-workouts](https://github.com/ThreeDotsLabs/wild-workouts-go-ddd-example/tree/8ecfcdf05b1462c4757bd2dcac9086c78e9f7791) | Go, TypeScript, Terraform, OpenAPI | 226 | 13 / 39 | 14 | 142 | 0 errors, 2 warnings | ok: 9 gap, 28 orphan, 7 overlap, 52 proposed, 5 untested, 8 violation | `.gitignore`, `.github/workflows/gloss.yml` |
+| [cosmicpython](https://github.com/cosmicpython/code/tree/14c84797ffa77255d53cf1a02fe6aafda2b68aeb) | Python | 48 | 2 / 3 | 2 | 0 | 0 errors, 0 warnings | ok: 1 gap, 5 orphan, 5 proposed | `.gitignore`, `Makefile`, `.github/workflows/gloss.yml` |
+| [ddd-forum](https://github.com/stemmlerjs/ddd-forum/tree/24df03e5e3f617065855266fcf7250425f6e53b5) | TypeScript | 430 | 31 / 8 | 3 | 6 | 0 errors, 0 warnings | ok: 2 gap, 35 orphan, 39 proposed | `.gitignore`, `package.json`, `.github/workflows/gloss.yml` |
+| [petclinic](https://github.com/spring-projects/spring-petclinic/tree/1a87d2987d2cb7bd4247859db286b068cad1c40c) | Java | 134 | 3 / 6 | 4 | 15 | 0 errors, 0 warnings | ok: 1 consistent, 1 gap, 4 orphan, 9 proposed | `.gitignore`, `.github/workflows/gloss.yml` |
+| [petclinic-microservices](https://github.com/spring-petclinic/spring-petclinic-microservices/tree/13ada3ceb08d51569ce8a0fbb20f34ca64a6ef8c) | Java | 251 | 29 / 14 | 11 | 11 | 0 errors, 0 warnings | ok: 9 gap, 38 orphan, 43 proposed | `.gitignore`, `.github/workflows/gloss.yml` |
+| [microservices-demo](https://github.com/GoogleCloudPlatform/microservices-demo/tree/d2e4dbdd50def1eb3afd8a73e0900628fd95fa53) | Go, Python, Java, C#, JavaScript, protobuf, Kubernetes, Terraform | 364 | 40 / 44 | 20 | 203 | 0 errors, 0 warnings | ok: 2 consistent, 13 gap, 42 orphan, 15 overlap, 84 proposed, 2 untested, 20 violation | `.gitignore`, `.github/workflows/gloss.yml` |
+| [modular-monolith](https://github.com/kgrzybek/modular-monolith-with-ddd/tree/91c8ef24b4cb6ef558c95d8267fa07d68c7059f8) | C#, SQL | 1321 | 40 / 6 | 2 | 3 | 0 errors, 0 warnings | ok: 1 gap, 43 orphan, 46 proposed, 1 untested | `.gitignore`, `.github/workflows/gloss.yml` |
 | [cobra](https://github.com/spf13/cobra/tree/27be41434d8149d6d08273b751ec070ad9bf6479) | Go | 68 | 40 / 0 | 1 | 0 | 0 errors, 0 warnings | ok: 40 orphan, 40 proposed | `.gitignore`, `Makefile`, `.github/workflows/gloss.yml` |
 
 ## Core concepts drafted

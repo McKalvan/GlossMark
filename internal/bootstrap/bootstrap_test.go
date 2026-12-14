@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mckalvan/glossmark/internal/load"
 	"github.com/mckalvan/glossmark/internal/model"
 )
 
@@ -212,6 +213,11 @@ func TestRun(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(filepath.Join(root, "db", ".gloss.yaml")); strings.Contains(string(b), "\nrealizes:") {
 		t.Errorf("db/ (no program) realizes something:\n%s", b)
+	}
+	// The scaffold sets the level a draft is judged at: check errors fail,
+	// drift and the gate report only (ADR 0044, issue #295).
+	if ws, err := load.Load(root); err != nil || !ws.Config.AdoptionSet() || ws.Config.AdoptionLevel() != model.AdoptionManifests {
+		t.Errorf("adoption level after onboard: set %v, level %d, err %v; want level %d", ws != nil && ws.Config.AdoptionSet(), ws.Config.AdoptionLevel(), err, model.AdoptionManifests)
 	}
 	// Idempotent: the second run drafts nothing new.
 	again, err := Run(root, Options{By: "agent:test"})
