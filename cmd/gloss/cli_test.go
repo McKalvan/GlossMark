@@ -11,6 +11,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/mckalvan/glossmark/internal/extract"
 )
 
 // workspace copies an example repository into a temp dir so a CLI test can
@@ -335,6 +337,54 @@ func TestDuplicateProposals(t *testing.T) {
 	}
 	if st := ledgerStatus(t, root, "implements"); len(st) != 1 || st[0] != "accepted" {
 		t.Errorf("ledger = %v, want [accepted]", st)
+	}
+}
+
+// Issue #297: the same proposal on two blocks that have no symbol (two keys
+// of one OpenAPI file) is two links with two ids: check does not call the
+// second a duplicate, the first keeps the id it had, and each is reviewed
+// alone. Two markers on one block are still one link stated twice.
+func TestSameProposalOnTwoBlocks(t *testing.T) {
+	api := "components:\n  schemas:\n    # @gloss? documents .Doer scope=block conf=0.3\n    Hour:\n      type: object\n\n    # @gloss? documents .Doer scope=block conf=0.3\n    HourUpdate:\n      type: object\n"
+	root := tiny(t, map[string]string{"api.yml": api})
+	p, err := buildGraph(root, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range p.Diags {
+		if d.Code == "GM132" {
+			t.Errorf("two blocks reported as one link: %v", d)
+		}
+	}
+	ids := map[int]string{}
+	for _, m := range p.Res.Markers {
+		ids[m.Marker.Line] = m.ID
+		if want := extract.MarkerID("api.yml", m.Marker.Relation, m.Marker.Targets, m.Anchor.Symbol, m.Anchor.Scope); (m.ID == want) != (m.Marker.Line == 3) {
+			t.Errorf("line %d: id %s, plain id %s; only the first block keeps the id it had", m.Marker.Line, m.ID, want)
+		}
+	}
+	if len(ids) != 2 || ids[3] == ids[7] {
+		t.Fatalf("marker ids by line = %v, want two different ids", ids)
+	}
+	if code, out := gloss(t, "accept", ids[7], "--root", root); code != 0 {
+		t.Fatalf("accept %s: exit %d\n%s", ids[7], code, out)
+	}
+	b, _ := os.ReadFile(filepath.Join(root, "api.yml"))
+	if got := string(b); !strings.Contains(got, "# @gloss? documents .Doer scope=block conf=0.3\n    Hour:") || !strings.Contains(got, "# @gloss documents .Doer scope=block conf=0.3\n    HourUpdate:") {
+		t.Errorf("accepting the second id should flip the second marker only:\n%s", got)
+	}
+
+	// One block, the proposal twice: still GM132.
+	root = tiny(t, map[string]string{"api.yml": "components:\n  # @gloss? documents .Doer scope=block conf=0.3\n  # @gloss? documents .Doer scope=block conf=0.3\n  schemas: {}\n"})
+	if p, err = buildGraph(root, false); err != nil {
+		t.Fatal(err)
+	}
+	dup := false
+	for _, d := range p.Diags {
+		dup = dup || d.Code == "GM132"
+	}
+	if !dup {
+		t.Errorf("a proposal written twice on one block is not reported: %v", p.Diags)
 	}
 }
 

@@ -120,7 +120,7 @@ Severities are `error`, `warning` and `hint`. Errors fail `gloss check`, warning
 | GM119 | a file in a scanned language is not scanned: a symlink out of the repository, not a regular file (a FIFO, a device), unreadable, or larger than 4 MiB |
 | GM130 | a symbol-level marker repeats a file-level marker's relation and target: keep one |
 | GM131 | the same relation and target on three or more consecutive declarations, whatever else is marked on them (two in a row is fine). The hint names what spans the run: for methods, one marker on the enclosing class or block; for top-level functions, where `scope=block` covers only the next one, one `scope=file` marker at the top of the file, one on the shared entry point, or, for a cross-cutting mechanism, `guards:` on its concept ([ADR 0015](adr/0015-guards.md)) |
-| GM132 | two markers with the same marker id (same relation, targets and anchor, or a reused `id=`): delete one; `gloss accept <id>` flips both |
+| GM132 | two markers with the same marker id (same relation, targets and anchor, or a reused `id=`): delete one; `gloss accept <id>` flips both. The same marker on two different blocks, lines or ranges of one file is two links: the first in file order keeps the plain id and the nth takes its own, so each is reviewed alone (#297) |
 | GM223 | `hosts` on a concept that is not a system-type (nor a page concept that presents or hosts one): write `implements` if the code does the work, `presents` if it shows it |
 | GM224 | `presents` on a constraint: a page that edits the value `configures` it, code that enforces it `implements` it |
 | GM225 | a manifest `publishes` or `subscribes` a concept that is not an event (often after an upstream retype) |

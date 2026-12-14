@@ -47,12 +47,12 @@
         ],
         "implementation_concepts": 39,
         "manifests": 14,
-        "proposed_links": 142,
+        "proposed_links": 144,
         "files_in_scope": 192
       },
       "check": {
         "errors": 0,
-        "warnings": 2
+        "warnings": 0
       },
       "drift": {
         "gap": 9,

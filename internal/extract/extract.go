@@ -394,8 +394,9 @@ func (ex *extractor) files() error {
 		}
 		// Same-named declarations in one file must not share an artifact.
 		marker.Disambiguate(rel, lines, anchors)
+		nth := anchorOrdinals(found, anchors)
 		for i, fd := range found {
-			ex.marker(rel, target, fd, anchors[i], lines, m, boundary)
+			ex.marker(rel, target, fd, anchors[i], nth[i], lines, m, boundary)
 		}
 	}
 	return nil
@@ -441,7 +442,51 @@ func sidecarLegacy(a marker.Anchor) string {
 	return a.Fingerprint
 }
 
-func (ex *extractor) marker(rel, target string, fd marker.Found, anchor marker.Anchor, lines []string, m *model.Manifest, boundary string) {
+// anchorOrdinals tells apart markers in one file that say the same thing
+// about different places the id cannot name (#297). A block, line or range
+// anchor on code with no declaration has no symbol, so "represents
+// .AvailableHour" above two YAML keys hashed to one marker id: gloss check
+// called the second a duplicate and review could only take both together.
+// Markers with the same relation, targets, symbol and scope are numbered by
+// anchor start in file order; the first keeps the plain id, so no id a
+// ledger already holds changes, and the nth of the rest hashes "#n" into
+// its own. Markers on one anchor share a number: those are real duplicates
+// and GM132 still says so. Symbol anchors are told apart by
+// marker.Disambiguate, and a file has one file anchor.
+func anchorOrdinals(found []marker.Found, anchors []marker.Anchor) []int {
+	nth := make([]int, len(found))
+	groups := map[string][]int{}
+	for i, fd := range found {
+		a := anchors[i]
+		if a.Scope == "symbol" || a.Scope == "file" || fd.Marker.Keys["id"] != "" {
+			continue
+		}
+		ts := append([]string{}, fd.Marker.Targets...)
+		sort.Strings(ts)
+		key := strings.Join([]string{fd.Marker.Relation, strings.Join(ts, ","), a.Symbol, a.Scope}, "\x00")
+		groups[key] = append(groups[key], i)
+	}
+	for _, idx := range groups {
+		var starts []int
+		seen := map[int]bool{}
+		for _, i := range idx {
+			if s := anchors[i].StartLine; !seen[s] {
+				seen[s] = true
+				starts = append(starts, s)
+			}
+		}
+		if len(starts) < 2 {
+			continue
+		}
+		sort.Ints(starts)
+		for _, i := range idx {
+			nth[i] = sort.SearchInts(starts, anchors[i].StartLine) + 1
+		}
+	}
+	return nth
+}
+
+func (ex *extractor) marker(rel, target string, fd marker.Found, anchor marker.Anchor, nth int, lines []string, m *model.Manifest, boundary string) {
 	mk := fd.Marker
 	if mk.Scope() == "symbol" && anchor.Kind == "unresolved-symbol" {
 		ex.diag(rel, mk.Line, "warning", "GM122", "scope=symbol requested but no declaration was detected after the marker; anchored to the next block")
@@ -455,7 +500,11 @@ func (ex *extractor) marker(rel, target string, fd marker.Found, anchor marker.A
 	}
 	id := mk.Keys["id"]
 	if id == "" {
-		id = MarkerID(target, mk.Relation, mk.Targets, anchor.Symbol, anchor.Scope)
+		sym := anchor.Symbol
+		if nth > 1 {
+			sym += fmt.Sprintf("#%d", nth)
+		}
+		id = MarkerID(target, mk.Relation, mk.Targets, sym, anchor.Scope)
 	}
 	fm := FoundMarker{Path: rel, Marker: mk, Anchor: anchor, ID: id}
 	if mk.Keys["id"] == "" && anchor.Kind == "json-pointer" {

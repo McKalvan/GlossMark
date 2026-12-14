@@ -11,7 +11,7 @@ Each row is a public repository GlossMark was never tuned on ([`adoption/corpus.
 | Cases | 8 |
 | Every step exits 0 except drift | 8 of 8 |
 | `gloss onboard` proposes at least one code link | 6 of 8 |
-| `gloss check` is free of warnings on the tool's own draft | 7 of 8 |
+| `gloss check` is free of warnings on the tool's own draft | 8 of 8 |
 | `gloss drift` passes on the tool's own draft | 8 of 8 |
 | `gloss strip` leaves nothing behind | 8 of 8 |
 
@@ -19,7 +19,7 @@ Each row is a public repository GlossMark was never tuned on ([`adoption/corpus.
 
 | Case | Languages | Files | Core / impl. concepts drafted | Manifests | Links proposed | Check | Drift | Left after strip |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
-| [wild-workouts](https://github.com/ThreeDotsLabs/wild-workouts-go-ddd-example/tree/8ecfcdf05b1462c4757bd2dcac9086c78e9f7791) | Go, TypeScript, Terraform, OpenAPI | 226 | 13 / 39 | 14 | 142 | 0 errors, 2 warnings | ok: 9 gap, 28 orphan, 7 overlap, 52 proposed, 5 untested, 8 violation | nothing |
+| [wild-workouts](https://github.com/ThreeDotsLabs/wild-workouts-go-ddd-example/tree/8ecfcdf05b1462c4757bd2dcac9086c78e9f7791) | Go, TypeScript, Terraform, OpenAPI | 226 | 13 / 39 | 14 | 144 | 0 errors, 0 warnings | ok: 9 gap, 28 orphan, 7 overlap, 52 proposed, 5 untested, 8 violation | nothing |
 | [cosmicpython](https://github.com/cosmicpython/code/tree/14c84797ffa77255d53cf1a02fe6aafda2b68aeb) | Python | 48 | 2 / 3 | 2 | 0 | 0 errors, 0 warnings | ok: 1 gap, 5 orphan, 5 proposed | nothing |
 | [ddd-forum](https://github.com/stemmlerjs/ddd-forum/tree/24df03e5e3f617065855266fcf7250425f6e53b5) | TypeScript | 430 | 31 / 8 | 3 | 6 | 0 errors, 0 warnings | ok: 2 gap, 35 orphan, 39 proposed | nothing |
 | [petclinic](https://github.com/spring-projects/spring-petclinic/tree/1a87d2987d2cb7bd4247859db286b068cad1c40c) | Java | 134 | 3 / 6 | 4 | 15 | 0 errors, 0 warnings | ok: 1 consistent, 1 gap, 4 orphan, 9 proposed | nothing |
