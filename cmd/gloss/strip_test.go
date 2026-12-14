@@ -182,3 +182,94 @@ func gitText(t *testing.T, root string, args ...string) string {
 	}
 	return string(out)
 }
+
+// TestStripUndoesInit (#296): gloss strip after gloss onboard leaves a clone
+// as it was. The .gitignore lines, the task target and the workflow go when
+// they read as init wrote them; one that was edited stays and is named.
+func TestStripUndoesInit(t *testing.T) {
+	for name, runner := range map[string][2]string{
+		"Makefile":     {"Makefile", "all:\n\tgo build ./...\n"},
+		"package.json": {"package.json", "{\n  \"name\": \"shop\",\n  \"scripts\": {\n    \"test\": \"jest\"\n  }\n}\n"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			root, write, git := gitRepo(t)
+			write(".gitignore", "bin/") // no final newline
+			write(runner[0], runner[1])
+			write("go.mod", "module example.test/shop\n\ngo 1.22\n")
+			write("orders/order.go", "package orders\n\n// Order is a customer's order.\ntype Order struct{ ID string }\n\n// PlaceOrder places an order.\nfunc PlaceOrder(o Order) error { return nil }\n")
+			git("add", ".")
+			git("commit", "-q", "-m", "before")
+
+			if out, code := capture(t, "onboard", "--root", root); code != 0 {
+				t.Fatalf("onboard: %d\n%s", code, out)
+			}
+			for _, rel := range []string{".gitignore", runner[0], ".github/"} {
+				if !strings.Contains(gitText(t, root, "status", "--porcelain"), rel) {
+					t.Fatalf("onboard did not touch %s:\n%s", rel, gitText(t, root, "status", "--porcelain"))
+				}
+			}
+			out, code := capture(t, "strip", "--root", root, "--dry-run", "--export", "-")
+			if code != 0 {
+				t.Fatalf("dry run: %d\n%s", code, out)
+			}
+			for _, want := range []string{"edit   .gitignore: the GlossMark lines", "edit   " + runner[0] + ": the gloss ", "delete .github/workflows/gloss.yml"} {
+				if !strings.Contains(out, want) {
+					t.Errorf("dry run lacks %q:\n%s", want, out)
+				}
+			}
+			if strings.Contains(out, "keep   ") {
+				t.Errorf("dry run keeps wiring init wrote:\n%s", out)
+			}
+			if out, code := capture(t, "strip", "--root", root, "--export", "-"); code != 0 {
+				t.Fatalf("strip: %d\n%s", code, out)
+			}
+			if st := gitText(t, root, "status", "--porcelain"); st != "" {
+				t.Errorf("strip left:\n%s\n%s", st, gitText(t, root, "diff"))
+			}
+			if _, err := os.Stat(filepath.Join(root, ".github")); err == nil {
+				t.Error("strip left the empty .github/ directory init made")
+			}
+		})
+	}
+
+	// Edited wiring is the owner's now.
+	root, write, git := gitRepo(t)
+	write("Makefile", "all:\n\tgo build ./...\n")
+	write(".github/workflows/ci.yml", "name: ci\non: push\njobs: {}\n")
+	write("go.mod", "module example.test/shop\n\ngo 1.22\n")
+	write("orders/order.go", "package orders\n\n// Order is a customer's order.\ntype Order struct{ ID string }\n")
+	git("add", ".")
+	git("commit", "-q", "-m", "before")
+	if out, code := capture(t, "onboard", "--root", root); code != 0 {
+		t.Fatalf("onboard: %d\n%s", code, out)
+	}
+	wf := filepath.Join(root, ".github/workflows/gloss.yml")
+	b, err := os.ReadFile(wf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(wf, []byte(strings.Replace(string(b), "fail-on: HARD", "fail-on: SOFT", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	mk := filepath.Join(root, "Makefile")
+	b, _ = os.ReadFile(mk)
+	if err := os.WriteFile(mk, []byte(strings.Replace(string(b), "gloss build -q", "gloss build", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out, code := capture(t, "strip", "--root", root, "--export", "-")
+	if code != 0 {
+		t.Fatalf("strip: %d\n%s", code, out)
+	}
+	for _, want := range []string{"keep   .github/workflows/gloss.yml: a GlossMark job that is not the workflow gloss init wrote", "keep   Makefile: a gloss target that is not the one gloss init wrote"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("strip does not name %q:\n%s", want, out)
+		}
+	}
+	st := gitText(t, root, "status", "--porcelain")
+	if !strings.Contains(st, "gloss.yml") || !strings.Contains(st, "Makefile") || strings.Contains(st, ".gitignore") {
+		t.Errorf("edited wiring should stay and the created .gitignore go:\n%s", st)
+	}
+	if _, err := os.Stat(filepath.Join(root, ".github/workflows/ci.yml")); err != nil {
+		t.Error("strip removed a workflow that is not GlossMark's")
+	}
+}

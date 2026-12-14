@@ -15,6 +15,7 @@ import (
 	"github.com/mckalvan/glossmark/internal/ledger"
 	"github.com/mckalvan/glossmark/internal/load"
 	"github.com/mckalvan/glossmark/internal/marker"
+	"github.com/mckalvan/glossmark/internal/scaffold"
 	"github.com/mckalvan/glossmark/internal/store"
 )
 
@@ -35,6 +36,7 @@ type stripPlan struct {
 	edits   map[string][]byte // repo-relative path → stripped content
 	markers map[string]int    // repo-relative path → markers removed
 	blocks  []string          // files whose gloss:begin/end block goes
+	wiring  map[string]string // repo-relative path → the gloss init wiring taken out of it
 	remove  []string          // repo-relative files and directories deleted
 	keep    []string          // GlossMark traces the command leaves, with the fix
 }
@@ -89,11 +91,14 @@ func cmdStrip(args []string) int {
 		total += n
 	}
 	fmt.Printf("gloss strip: %s removed from %s, %s deleted", plural(total, "marker"), plural(files, "file"), plural(len(plan.remove), "GlossMark file"))
+	if n := len(plan.wiring); n > 0 {
+		fmt.Printf(", gloss init wiring taken out of %s", plural(n, "file"))
+	}
 	if dir != "" {
 		fmt.Printf("; export in %s/", relOrAbs(p.WS.Root, dir))
 	}
 	fmt.Println()
-	fmt.Println("Review with git diff: only marker lines and GlossMark files should be gone. Docs: docs/LEAVING.md")
+	fmt.Println("Review with git diff: only marker lines, GlossMark files and what gloss init added should be gone. Docs: docs/LEAVING.md")
 	return 0
 }
 
@@ -102,7 +107,7 @@ func cmdStrip(args []string) int {
 // comment table, lists the GlossMark files to delete, and notes what the
 // strip leaves for a person to undo.
 func makeStripPlan(ws *load.Workspace, keepOntology bool) (*stripPlan, error) {
-	plan := &stripPlan{ws: ws, edits: map[string][]byte{}, markers: map[string]int{}}
+	plan := &stripPlan{ws: ws, edits: map[string][]byte{}, markers: map[string]int{}, wiring: map[string]string{}}
 	removeSet := map[string]bool{}
 	remove := func(rel string) {
 		if rel != "" && !removeSet[rel] {
@@ -162,19 +167,73 @@ func makeStripPlan(ws *load.Workspace, keepOntology bool) (*stripPlan, error) {
 			}
 		}
 	}
+	unwire(plan, remove)
 	sort.Strings(plan.remove)
-	plan.keep = leftovers(ws)
+	plan.keep = leftovers(plan)
 	return plan, nil
 }
 
-// leftovers names the GlossMark wiring outside the tree's own files that
-// strip does not touch, because each sits inside a file that is not GlossMark's.
-func leftovers(ws *load.Workspace) []string {
+// unwire plans the removal of what gloss init added to files that are not
+// GlossMark's (#296): its lines in .gitignore, its Makefile target, its
+// package.json script and the workflow it created. Each goes only where it
+// still reads exactly as init wrote it; anything edited since is left for
+// leftovers to name. A file init created, and that holds nothing else, is
+// deleted rather than left empty.
+func unwire(plan *stripPlan, remove func(string)) {
+	for _, w := range []struct {
+		rel, what string
+		undo      func([]byte) ([]byte, bool)
+	}{
+		{".gitignore", "the GlossMark lines", scaffold.UnwireGitignore},
+		{"Makefile", "the gloss target", scaffold.UnwireMakefile},
+		{"package.json", "the gloss script", scaffold.UnwirePackageJSON},
+	} {
+		b, ok := plan.content(w.rel)
+		if !ok {
+			continue
+		}
+		out, changed := w.undo(b)
+		switch {
+		case !changed:
+		case len(out) == 0:
+			delete(plan.edits, w.rel)
+			delete(plan.markers, w.rel)
+			remove(w.rel)
+		default:
+			plan.edits[w.rel] = out
+			plan.wiring[w.rel] = w.what
+		}
+	}
+	if b, ok := plan.content(scaffold.WorkflowPath); ok && scaffold.IsWorkflow(b) {
+		remove(scaffold.WorkflowPath)
+	}
+}
+
+// content is a file as the strip will leave it: the planned edit when there
+// is one, the file on disk otherwise, and nothing for a file the plan deletes.
+func (p *stripPlan) content(rel string) ([]byte, bool) {
+	for _, r := range p.remove {
+		if r == rel || strings.HasPrefix(rel, r+"/") {
+			return nil, false
+		}
+	}
+	if b, ok := p.edits[rel]; ok {
+		return b, true
+	}
+	b, err := os.ReadFile(p.ws.Abs(rel))
+	return b, err == nil
+}
+
+// leftovers names the GlossMark wiring that is still there once the plan has
+// run: what sits inside a file that is not GlossMark's and was not written by
+// gloss init, or was edited after it.
+func leftovers(plan *stripPlan) []string {
+	ws := plan.ws
 	var out []string
 	has := func(rel string) bool { _, err := os.Stat(ws.Abs(rel)); return err == nil }
 	contains := func(rel, s string) bool {
-		b, err := os.ReadFile(ws.Abs(rel))
-		return err == nil && strings.Contains(string(b), s)
+		b, ok := plan.content(rel)
+		return ok && strings.Contains(string(b), s)
 	}
 	if contains(".claude/settings.json", "gloss") || contains(".claude/settings.local.json", "gloss") {
 		out = append(out, ".claude/settings.json: the gloss context SessionStart hook (remove the hook entry; delete .claude/settings.local.json if it only holds the path)")
@@ -193,7 +252,7 @@ func leftovers(ws *load.Workspace) []string {
 	if entries, err := os.ReadDir(ws.Abs(".github/workflows")); err == nil {
 		for _, e := range entries {
 			if contains(".github/workflows/"+e.Name(), "glossmark") {
-				out = append(out, ".github/workflows/"+e.Name()+": the GlossMark job (remove the step or the workflow)")
+				out = append(out, ".github/workflows/"+e.Name()+": a GlossMark job that is not the workflow gloss init wrote (remove the step or the workflow)")
 			}
 		}
 	}
@@ -201,13 +260,13 @@ func leftovers(ws *load.Workspace) []string {
 		out = append(out, ".pre-commit-config.yaml: the gloss hooks (remove the repo entry)")
 	}
 	if contains("Makefile", "gloss") {
-		out = append(out, "Makefile: the gloss target (remove it)")
+		out = append(out, "Makefile: a gloss target that is not the one gloss init wrote (remove it)")
 	}
 	if contains("package.json", "gloss ") {
-		out = append(out, "package.json: the gloss script (remove it)")
+		out = append(out, "package.json: a gloss script that is not the one gloss init wrote (remove it)")
 	}
 	if contains(".gitignore", ".glossmark") {
-		out = append(out, ".gitignore: the .glossmark/ lines (remove them)")
+		out = append(out, ".gitignore: .glossmark/ lines gloss init did not write (remove them)")
 	}
 	if has("dist/glossmark") {
 		out = append(out, "dist/glossmark/: gloss publish output (delete it)")
@@ -260,14 +319,17 @@ func printStripPlan(plan *stripPlan, exportDir string) {
 	}
 	sort.Strings(paths)
 	for _, rel := range paths {
-		switch n := plan.markers[rel]; {
-		case n == 0:
-			fmt.Printf("edit   %s: the gloss:begin/end block\n", rel)
-		case containsStr(plan.blocks, rel):
-			fmt.Printf("edit   %s: %s, the gloss:begin/end block\n", rel, plural(n, "marker"))
-		default:
-			fmt.Printf("edit   %s: %s\n", rel, plural(n, "marker"))
+		var parts []string
+		if n := plan.markers[rel]; n > 0 {
+			parts = append(parts, plural(n, "marker"))
 		}
+		if containsStr(plan.blocks, rel) {
+			parts = append(parts, "the gloss:begin/end block")
+		}
+		if w := plan.wiring[rel]; w != "" {
+			parts = append(parts, w)
+		}
+		fmt.Printf("edit   %s: %s\n", rel, strings.Join(parts, ", "))
 	}
 	for _, rel := range plan.remove {
 		if st, err := os.Stat(plan.ws.Abs(rel)); err == nil && st.IsDir() {
@@ -296,6 +358,13 @@ func applyStripPlan(plan *stripPlan) error {
 	for _, rel := range plan.remove {
 		if err := os.RemoveAll(plan.ws.Abs(rel)); err != nil {
 			return err
+		}
+	}
+	// The directories gloss init made for its workflow, when nothing else
+	// is in them. os.Remove refuses a directory that is not empty.
+	if containsStr(plan.remove, scaffold.WorkflowPath) {
+		if os.Remove(plan.ws.Abs(".github/workflows")) == nil {
+			_ = os.Remove(plan.ws.Abs(".github"))
 		}
 	}
 	// ontology/ and the parent of a deleted manifest stay; an empty ontology/ goes.

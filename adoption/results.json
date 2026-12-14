@@ -62,10 +62,7 @@
         "untested": 5,
         "violation": 8
       },
-      "strip_residue": [
-        ".gitignore",
-        ".github/workflows/gloss.yml"
-      ]
+      "strip_residue": []
     },
     {
       "id": "cosmicpython",
@@ -115,11 +112,7 @@
         "orphan": 5,
         "proposed": 5
       },
-      "strip_residue": [
-        ".gitignore",
-        "Makefile",
-        ".github/workflows/gloss.yml"
-      ]
+      "strip_residue": []
     },
     {
       "id": "ddd-forum",
@@ -198,11 +191,7 @@
         "orphan": 35,
         "proposed": 39
       },
-      "strip_residue": [
-        ".gitignore",
-        "package.json",
-        ".github/workflows/gloss.yml"
-      ]
+      "strip_residue": []
     },
     {
       "id": "petclinic",
@@ -254,10 +243,7 @@
         "orphan": 4,
         "proposed": 9
       },
-      "strip_residue": [
-        ".gitignore",
-        ".github/workflows/gloss.yml"
-      ]
+      "strip_residue": []
     },
     {
       "id": "petclinic-microservices",
@@ -334,10 +320,7 @@
         "orphan": 38,
         "proposed": 43
       },
-      "strip_residue": [
-        ".gitignore",
-        ".github/workflows/gloss.yml"
-      ]
+      "strip_residue": []
     },
     {
       "id": "microservices-demo",
@@ -429,10 +412,7 @@
         "untested": 2,
         "violation": 20
       },
-      "strip_residue": [
-        ".gitignore",
-        ".github/workflows/gloss.yml"
-      ]
+      "strip_residue": []
     },
     {
       "id": "modular-monolith",
@@ -521,10 +501,7 @@
         "proposed": 46,
         "untested": 1
       },
-      "strip_residue": [
-        ".gitignore",
-        ".github/workflows/gloss.yml"
-      ]
+      "strip_residue": []
     },
     {
       "id": "cobra",
@@ -611,11 +588,7 @@
         "orphan": 40,
         "proposed": 40
       },
-      "strip_residue": [
-        ".gitignore",
-        "Makefile",
-        ".github/workflows/gloss.yml"
-      ]
+      "strip_residue": []
     }
   ]
 }

@@ -550,13 +550,10 @@ part-of: %s
 default-namespace: %s
 `, d, p.Boundary, child, rootB, impl)})
 	}
-	// .gitignore: the viewer, and the per-machine hook gloss hook install
-	// writes when PATH does not find gloss. The graph and the ledger are
-	// committed.
-	ignore := []string{".glossmark/viewer.html", ".glossmark/views.js", ".glossmark/views.json", ".claude/settings.local.json"}
+	// .gitignore: the viewer and the per-machine hook file (wiring.go).
 	gi, _ := os.ReadFile(filepath.Join(root, ".gitignore"))
 	var missing []string
-	for _, l := range ignore {
+	for _, l := range GitignoreLines {
 		if !strings.Contains(string(gi), l) {
 			missing = append(missing, l)
 		}
@@ -565,13 +562,9 @@ default-namespace: %s
 	case len(missing) == 0:
 		add(File{Path: ".gitignore", Action: Skip, Note: "already ignores the viewer and .claude/settings.local.json"})
 	case len(gi) == 0:
-		add(File{Path: ".gitignore", Action: Create, Content: "# GlossMark: the viewer is generated, settings.local.json is per machine; graph.jsonl and ledger.jsonl are committed\n" + strings.Join(missing, "\n") + "\n"})
+		add(File{Path: ".gitignore", Action: Create, Content: gitignoreBlock(missing, true)})
 	default:
-		pre := "\n"
-		if strings.HasSuffix(string(gi), "\n") {
-			pre = ""
-		}
-		add(File{Path: ".gitignore", Action: Append, Content: pre + "# GlossMark: the viewer is generated, settings.local.json is per machine; graph.jsonl and ledger.jsonl are committed\n" + strings.Join(missing, "\n") + "\n"})
+		add(File{Path: ".gitignore", Action: Append, Content: gitignoreBlock(missing, false)})
 	}
 	// Task runner.
 	mk, mkErr := os.ReadFile(filepath.Join(root, "Makefile"))
@@ -580,29 +573,17 @@ default-namespace: %s
 	case mkErr == nil && strings.Contains(string(mk), "\ngloss:") || strings.HasPrefix(string(mk), "gloss:"):
 		add(File{Path: "Makefile", Action: Skip, Note: "already has a gloss target"})
 	case mkErr == nil:
-		add(File{Path: "Makefile", Action: Append, Content: "\n.PHONY: gloss\ngloss: ## lint markers and refresh the committed graph\n\tgloss check\n\tgloss build -q\n"})
+		add(File{Path: "Makefile", Action: Append, Content: MakefileTarget})
 	case pkgErr == nil && strings.Contains(string(pkg), `"gloss"`):
 		add(File{Path: "package.json", Action: Skip, Note: "already has a gloss script"})
-	case pkgErr == nil && strings.Contains(string(pkg), `"scripts": {`):
-		add(File{Path: "package.json", Action: Append, Content: `    "gloss": "gloss check && gloss build -q",`, insertAfter: `"scripts": {`})
+	case pkgErr == nil && scriptsTakeALine(string(pkg)):
+		add(File{Path: "package.json", Action: Append, Content: PackageScript, insertAfter: packageAnchor})
 	case pkgErr == nil:
-		add(File{Path: "package.json", Action: Skip, Note: `no "scripts" block; add "gloss": "gloss check && gloss build -q" by hand`})
+		add(File{Path: "package.json", Action: Skip, Note: `no "scripts" block with an entry to go in front of; add "gloss": "gloss check && gloss build -q" by hand`})
 	default:
 		add(File{Path: "Makefile", Action: Skip, Note: "no Makefile or package.json; run gloss check && gloss build -q from your task runner"})
 	}
-	workflow := fmt.Sprintf(`# GlossMark: lint markers, report drift, and comment the per-view impact on PRs.
-name: gloss
-on: [pull_request, push]
-permissions: { contents: read, pull-requests: write }
-jobs:
-  gloss:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: mckalvan/glossmark@%s
-        with: { fail-on: HARD, coverage-fail-under: current }
-`, version)
+	workflow := Workflow(version)
 	if p.GitRoot != "" {
 		// GitHub reads workflows only at the git root: print the job with
 		// root: set instead of writing a file nobody runs.
@@ -611,7 +592,7 @@ jobs:
 		p.Workflow = strings.Replace(workflow, "fail-on: HARD,", "root: "+rel+", fail-on: HARD,", 1)
 		add(File{Path: ".github/workflows/gloss.yml", Action: Skip, Note: "the git root is " + p.GitRoot + "; GitHub runs workflows only there, so add the job printed below to a workflow at the git root"})
 	} else {
-		add(File{Path: ".github/workflows/gloss.yml", Action: Create, Content: workflow})
+		add(File{Path: WorkflowPath, Action: Create, Content: workflow})
 	}
 	if !coreImported {
 		glossaries, enums := VocabularyFiles(root)
