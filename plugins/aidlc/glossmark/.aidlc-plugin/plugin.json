@@ -1,0 +1,22 @@
+{
+  "name": "glossmark",
+  "version": "0.1.0",
+  "description": "Ontology-first increments with GlossMark: the domain design is written as planned concepts, and gloss check, drift and diff decide where a person is needed.",
+  "author": {
+    "name": "GlossMark"
+  },
+  "dependencies": [
+    "core"
+  ],
+  "aidlc": {
+    "marketplace": "glossmark-plugins",
+    "rulesLevel": "team",
+    "contributes": {
+      "overlays": "contributions/",
+      "scopes": "scopes/",
+      "sensors": "sensors/",
+      "tools": "tools/",
+      "memory": "memory/"
+    }
+  }
+}

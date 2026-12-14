@@ -1,8 +1,8 @@
 # The GlossMark software factory (proposal)
 
-Status: proposed, 2026-12-14. Nothing in this document is built yet. It is the design to approve before the build described in section 9 starts.
+Status: approved by the owner, 2026-12-14, with these decisions (section 11): AUTO and SOFT pull requests may merge on green; the corpus uses public repositories from a list the owner approves; the four open surface PRs are held until intake ranks them. Build step 1 (the spike) is partly done: section 10 records what it found and what is still open. The first plugin pieces are in [`plugins/aidlc/glossmark/`](../plugins/aidlc/glossmark/). Everything else is not built yet.
 
-Built on [AI-DLC](https://github.com/awslabs/aidlc-workflows) (AWS's AI-Driven Development Life Cycle), release 2.12.0, read at commit `2916549`. Claims about AI-DLC below come from its documentation; none has been run against this repository yet, and section 10 lists the ones the first build step must confirm.
+Built on [AI-DLC](https://github.com/awslabs/aidlc-workflows) (AWS's AI-Driven Development Life Cycle), release 2.12.0, read at commit `2916549`. Claims about AI-DLC below come from its documentation unless section 10 says the spike confirmed them.
 
 ## 1. Goal
 
@@ -80,7 +80,9 @@ Sensors the plugin ships:
 
 The plugin also ships one scope (`glossmark-increment`: intent, requirements, curation, units, code, build and test, nothing else), the glossary and marking rules as agent knowledge, and house rules (ontology first; many tickets add nothing to the ontology; an agent never records a human actor).
 
-Where it lives: `aidlc/plugin/glossmark/` in this repository, versioned and released with `gloss`, so plugin and binary cannot disagree. `gloss hook install --agent aidlc` writes it into a project, the same way the Claude Code plugin is written today. AI-DLC's documentation describes plugins as published from their own repository; whether a subdirectory can be published is item 10.3.
+Where it lives: `plugins/aidlc/glossmark/` in this repository (AI-DLC keeps its own records in a root `aidlc/` directory, so the plugin stays out of it), versioned and released with `gloss`, so plugin and binary cannot disagree. `gloss hook install --agent aidlc` will write the built plugin into a project, the same way the Claude Code plugin is written today.
+
+Built so far: the scope, the house rules, the stage text for all six rows above, and two of the five sensors. AI-DLC fires a gate sensor once per document a stage delivers, so `glossmark-gate` and `glossmark-drift` are bound to one document, `glossmark-gate-report.md`, and run once per gate; `glossmark-drift` also does the work of `glossmark-graph`. `glossmark-check` (on write) and `glossmark-plan` are not built.
 
 ## 5. Part B: the adoption evidence loop
 
@@ -152,18 +154,30 @@ Each step is one PR and leaves the repository working.
 
 Steps 1 to 3 give a working factory; 4 to 6 give it evidence; 7 and 8 change how the owner spends time. The order can stop after any step.
 
-## 10. To confirm in the spike
+## 10. What the spike found
 
-1. AI-DLC's hooks and `aidlc` binary work in a Claude Code cloud session (a setup script installs it), including its human-presence guard when a run is scheduled and nobody is typing.
-2. A blocking gate sensor stops an autonomously approved Construction gate and asks the person, as the sensors chapter says, and `gloss diff`'s exit code maps onto it cleanly.
-3. A plugin can be published from a subdirectory of this repository; otherwise it is generated into a small `glossmark-aidlc` repository at release.
-4. Plugin sensors are TypeScript scripts run by AI-DLC's engine; the `gloss` sensors are thin wrappers that shell out to the binary. Confirm the wrapper can find the project's pinned `gloss`.
-5. AI-DLC writes its records under `aidlc/` and files under `.claude/`. Decide what is committed, and exclude it from this repository's own graph.
-6. AI-DLC's cost on a small change. If `gm-friction` costs noticeably more than today's direct session for the same fix, it stays outside AI-DLC and keeps only the sensors.
+Run on 2026-12-14 in a scratch worktree of this repository, with AI-DLC 2.12.0 for Claude Code.
 
-## 11. Decisions for the owner
+| # | Question | Result |
+| --- | --- | --- |
+| 1 | AI-DLC installs and runs in a Claude Code cloud session | **Partly confirmed.** The native installer fails here: it verifies release provenance through `tuf-repo.github.com` and `tuf-repo-cdn.sigstore.dev`, which this environment's network does not allow. AI-DLC's documented copy channel (the runtime files copied into the project, run by Bun 1.4.4, which the cloud image has) works: sha256 verified, attestation not verifiable for the same network reason, `aidlc doctor` reports 0 problems. **Open:** its hooks and its human-presence guard have not run, because they load only in a session started with the runtime committed to the repository. |
+| 2 | A blocking gate sensor stops an automatically approved gate for a person | **Half confirmed.** The sensor reports correctly: pass on AUTO, fail with the HARD changes listed, pass with a message outside a GlossMark workspace, exit 127 without `gloss`. AI-DLC's reference says a blocking gate binding then asks the person to fix or override and that no Guard Policy softens it. **Open:** that reaction has not been watched in a live workflow. |
+| 3 | The plugin can live in a subdirectory of this repository | **Confirmed for authoring.** AI-DLC's own validate, build and compose-test tools accept it: valid, 0 dropped contributions, graph compiled, second compose idempotent. After `plugin sync` the engine lists `glossmark-increment` as 7 of 30 stages. **Open:** publishing. A plugin is installed from a built per-harness directory listed in a `marketplace.json`; this repository already writes a marketplace of its own for the Claude Code plugin, and the two need one catalogue name. |
+| 4 | The sensor wrapper finds the project's `gloss` | **Confirmed.** `GLOSS`, then `.tools/bin/gloss`, then `PATH`. |
+| 5 | What AI-DLC adds to the repository | 443 files and 16 MB (13 MB of it engine scripts under `.claude/tools/`), a `.claude/settings.json` with nine hook events and a broad edit permission, managed blocks in `.gitignore` and `.gitattributes`, and its records under `aidlc/`. Composing the plugin rewrites seven core stage files in place. With all of it staged, `gloss build --check`, `check`, `drift` and the gate stay clean, so nothing must be excluded for correctness; file coverage falls because none of it carries a marker. |
+| 6 | Cost of a small change through AI-DLC | **Not measured.** Needs the live run of item 1. |
 
-1. Approve the design as a whole, or name the parts to change.
-2. Merge-on-green for AUTO and SOFT PRs (section 8): yes, or keep every merge manual.
-3. The corpus needs outside repositories pinned by commit. Their source is cloned in CI and never committed here; only the registry row and the measured numbers are. Acceptable?
-4. The four open surface PRs (#289 to #292): hold them until intake ranks them with an adoption hypothesis each, or let them proceed as they are.
+What remains of step 1 is one live run: commit the runtime to a branch, start a session there, take one small bug through `glossmark-increment`, and watch items 1, 2 and 6. The size in item 5 is the cost of doing that in this repository, and the owner's call.
+
+## 11. Decisions
+
+Taken by the owner on 2026-12-14:
+
+1. The design is approved as a whole.
+2. Pull requests `gloss diff` classifies AUTO or SOFT merge on green CI after an independent review agent. HARD changes, scorecard regressions and releases wait for the owner. (Not in effect until step 8 is built.)
+3. The corpus uses public repositories pinned by commit, cloned in CI and never committed here. The owner approves the list before it is used.
+4. The four open surface PRs (#289 to #292) are held until intake exists, then given an adoption hypothesis each and ranked with the rest of the backlog.
+
+Open:
+
+5. Whether the AI-DLC runtime is committed to this repository (section 10, item 5), which the live run needs.
